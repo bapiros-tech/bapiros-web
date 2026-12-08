@@ -1,0 +1,48 @@
+/* Print mode: color <-> black & white, driven by <html data-palette="mono">. */
+
+/* Tailwind variant for mono-specific styles, e.g. `mono:grayscale`. */
+@custom-variant mono (&:where([data-palette='mono'], [data-palette='mono'] *));
+
+/* Registered so the brand tokens interpolate when the palette switches. */
+@property --color-brand-400 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbb119;
+}
+
+@property --color-brand-500 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f3a019;
+}
+
+@property --color-brand-600 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #eb9317;
+}
+
+/* Grays chosen to keep the same relative lightness and ink-text contrast as the brand tones. */
+[data-palette="mono"] {
+  --color-brand-400: #c8c8c8;
+  --color-brand-500: #b0b0b0;
+  --color-brand-600: #989898;
+}
+
+html {
+  transition:
+    --color-brand-400 700ms ease,
+    --color-brand-500 700ms ease,
+    --color-brand-600 700ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+}
+
+/* Images and canvases carry their own colors (SVG files, WebGL), so they are desaturated instead. */
+@utility print-media {
+  @apply transition-[filter] duration-700 mono:grayscale motion-reduce:transition-none;
+}

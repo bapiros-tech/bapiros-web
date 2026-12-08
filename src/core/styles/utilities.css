@@ -1,0 +1,72 @@
+/* Shared utilities for repeated patterns. Spacing follows the 4px grid.
+   Mobile-first: base styles target a 390px viewport (iPhone 14), then sm/md/lg/xl scale up. */
+
+/* 1350px content limit + 24px gutters on each side. */
+@utility container-page {
+  width: 100%;
+  max-width: calc(1350px + 48px);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* Sections alternate between plain white and paper texture. */
+@utility section-white {
+  background-color: var(--color-white);
+}
+
+@utility section-paper {
+  background-color: var(--color-paper);
+  background-image: url("/assets/images/paper-texture.svg");
+  background-size: 480px 480px;
+}
+
+@utility section-spacing {
+  @apply py-16 md:py-24 lg:py-32;
+}
+
+@utility heading-section {
+  @apply text-3xl leading-tight font-extrabold sm:text-4xl lg:text-5xl;
+}
+
+@utility text-muted {
+  @apply text-ink/70;
+}
+
+@utility card {
+  @apply rounded-3xl bg-white shadow-box;
+}
+
+/* Buttons: combine btn + a size (btn-md | btn-lg) + a variant. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-3 rounded-full font-bold transition-colors;
+}
+
+@utility btn-md {
+  @apply px-6 py-3 text-base;
+}
+
+@utility btn-lg {
+  @apply px-6 py-4 text-base sm:px-8 sm:text-lg;
+}
+
+@utility btn-primary {
+  @apply bg-ink text-white hover:bg-ink/85;
+}
+
+@utility btn-outline {
+  @apply border-2 border-ink text-ink hover:bg-ink/5;
+}
+
+@utility btn-accent {
+  @apply bg-brand-400 text-ink hover:bg-brand-500;
+}
+
+/* Cards that react to hover (uses `translate`, so it composes with Motion's `transform`). */
+@utility card-hover {
+  @apply transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-box-lg motion-reduce:transition-none;
+}
+
+/* Round icon-only button (carousel arrows, play/pause). */
+@utility btn-icon {
+  @apply inline-grid size-12 shrink-0 place-items-center rounded-full border-2 border-ink text-ink transition-colors hover:bg-ink hover:text-white;
+}

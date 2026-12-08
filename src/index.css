@@ -1,1 +1,24 @@
 @import "tailwindcss";
+@import "./core/styles/theme.css";
+@import "./core/styles/palette.css";
+@import "./core/styles/utilities.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-brand-600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

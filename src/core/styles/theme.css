@@ -1,0 +1,16 @@
+/* Bapiros design tokens (Tailwind v4). The palette is reset so only brand colors exist. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #fefefe;
+  --color-ink: #2a2a2a;
+  --color-brand-400: #fbb119;
+  --color-brand-500: #f3a019;
+  --color-brand-600: #eb9317;
+
+  --font-*: initial;
+  --font-sans: "Nunito Sans", system-ui, sans-serif;
+
+  --shadow-box: 0 4px 24px rgb(42 42 42 / 0.08);
+  --shadow-box-lg: 0 12px 40px rgb(42 42 42 / 0.12);
+}
