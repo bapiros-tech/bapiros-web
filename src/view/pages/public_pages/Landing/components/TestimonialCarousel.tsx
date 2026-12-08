@@ -137,8 +137,14 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
                 aria-current={i === index ? "true" : undefined}
                 className="grid h-8 place-items-center px-1"
               >
-                <span
-                  className={`block h-2 rounded-full transition-all duration-300 ${i === index ? "w-8 bg-ink" : "w-2 bg-ink/30"}`}
+                {/* `layout`: Motion measures once and animates the size change with transform (scaleX +
+                    translate) on the compositor, correcting the radius so dots stay round. Animating
+                    `width` instead re-ran layout on every frame. */}
+                <motion.span
+                  layout
+                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                  style={{ borderRadius: 4 }}
+                  className={`block h-2 transition-colors duration-300 ${i === index ? "w-8 bg-ink" : "w-2 bg-ink/30"}`}
                 />
               </button>
             </li>

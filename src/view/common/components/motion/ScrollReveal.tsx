@@ -1,20 +1,35 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, useSyncExternalStore, type ReactNode } from "react";
 import {
   motion,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
+  type Variants,
 } from "motion/react";
 
-// Scroll-linked reveal: opacity, position and scale follow the scroll position itself
-// (and reverse when scrolling back up), instead of firing once like <Reveal>.
+// Reveal for cards and blocks, picked by input type:
+// - Mouse/trackpad: scroll-linked. Opacity, position and scale follow the scroll position itself (and
+//   reverse when scrolling back up).
+// - Touch: one-shot reveal when the element enters the viewport. Scroll-linked values are computed on
+//   the main thread every frame (here, through a spring), which stutters on phones while the page is
+//   also painting and running the hero's WebGL; a one-shot opacity/transform animation runs on the
+//   compositor instead.
 
 /** Viewport fraction where the element's top starts / finishes appearing (1 = bottom edge). */
 const START = 1;
 const END = 0.75;
 /** Each `index` step delays the range a bit, so items in the same row cascade. */
 const STAGGER = 0.06;
+
+const TOUCH_QUERY = "(hover: none), (pointer: coarse)";
+
+const subscribeTouch = (onChange: () => void) => {
+  const query = window.matchMedia(TOUCH_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const getTouch = () => window.matchMedia(TOUCH_QUERY).matches;
 
 type ScrollRevealProps = {
   children: ReactNode;
@@ -25,7 +40,16 @@ type ScrollRevealProps = {
   index?: number;
 };
 
-export function ScrollReveal({
+export function ScrollReveal(props: ScrollRevealProps) {
+  const touch = useSyncExternalStore(subscribeTouch, getTouch, () => false);
+  return touch ? (
+    <InViewReveal {...props} />
+  ) : (
+    <ScrollLinkedReveal {...props} />
+  );
+}
+
+function ScrollLinkedReveal({
   children,
   className,
   id,
@@ -56,6 +80,45 @@ export function ScrollReveal({
 
   return (
     <Component ref={ref as never} id={id} className={className} style={style}>
+      {children}
+    </Component>
+  );
+}
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 32 },
+  visible: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+      ease: EASE_OUT,
+      delay: Math.min(index, 4) * 0.08,
+    },
+  }),
+};
+
+function InViewReveal({
+  children,
+  className,
+  id,
+  as = "div",
+  index = 0,
+}: ScrollRevealProps) {
+  const Component = as === "li" ? motion.li : motion.div;
+  // Reduced motion is handled by <MotionConfig reducedMotion="user"> (transform off, fade kept).
+  return (
+    <Component
+      id={id}
+      className={className}
+      variants={fadeUp}
+      custom={index}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.25 }}
+    >
       {children}
     </Component>
   );

@@ -58,6 +58,8 @@ const CAMERA_TARGET = new THREE.Vector3(0, -0.2, 0.6);
 const CAMERA_DISTANCE = CAMERA_POSITION.distanceTo(CAMERA_TARGET);
 const UNITS_PER_PIXEL = 0.009;
 const MIN_HALF_WIDTH = 3.8;
+// The render loop pauses when less than this fraction of the scene is visible.
+const MIN_VISIBLE = 0.3;
 // Vertical position of the printer when there is no text beside it to align with (stacked layout).
 const DEFAULT_ANCHOR_Y = 0.42;
 
@@ -524,7 +526,11 @@ export function PrinterScene({
       return; // Context creation can still fail (e.g. GPU blocklist); the container just stays empty.
     }
     renderer.localClippingEnabled = true;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Phones have 3x screens; past 1.5x the extra pixels cost GPU time nobody notices at this size.
+    const compact = window.matchMedia("(max-width: 1023px)").matches;
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, compact ? 1.5 : 2),
+    );
     // Canvas fills the container (setSize with updateStyle=false); fades in after the first frame.
     Object.assign(renderer.domElement.style, {
       width: "100%",
@@ -714,15 +720,20 @@ export function PrinterScene({
     if (!reducedMotion) animate(0);
     resize();
 
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      if (reducedMotion) return;
-      if (entry.isIntersecting) {
-        lastTime = null;
-        renderer.setAnimationLoop(animate);
-      } else {
-        renderer.setAnimationLoop(null);
-      }
-    });
+    // Runs only while a good part of the scene is on screen: once the visitor has scrolled on to the
+    // next section, the loop stops instead of competing with that section's animations.
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (reducedMotion) return;
+        if (entry.intersectionRatio >= MIN_VISIBLE) {
+          lastTime = null;
+          renderer.setAnimationLoop(animate);
+        } else {
+          renderer.setAnimationLoop(null);
+        }
+      },
+      { threshold: [0, MIN_VISIBLE] },
+    );
     visibilityObserver.observe(container);
 
     return () => {

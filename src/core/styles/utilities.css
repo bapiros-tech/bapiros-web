@@ -14,9 +14,11 @@
   background-color: var(--color-white);
 }
 
+/* Pre-rendered 2x tile (960px shown at 480px). paper-texture.svg is the source: its feTurbulence filters
+   were too costly to rasterize on phones while scrolling. Regenerate the WebP if the SVG changes. */
 @utility section-paper {
   background-color: var(--color-paper);
-  background-image: url("/assets/images/paper-texture.svg");
+  background-image: url("/assets/images/paper-texture.webp");
   background-size: 480px 480px;
 }
 
