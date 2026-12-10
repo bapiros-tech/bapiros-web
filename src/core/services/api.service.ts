@@ -1,20 +1,26 @@
-import axios from "axios";
-// import { authService } from "./auth.service";
+import axios, { isAxiosError } from "axios";
 
-// TODO: move to an env var (VITE_API_URL) when the client area is resumed.
-const apiUrl = "https://wsreservas.diroma.com.br/api";
+export const TOKEN_STORAGE_KEY = "bapiros:token";
 
 export const api = axios.create({
-  baseURL: apiUrl,
+  baseURL: import.meta.env.VITE_API_URL,
   timeout: 30000,
 });
 
-// Auth paused while the focus is the landing page. When resuming, getAuthToken must return the
-// token synchronously (string | null): an async function returns a Promise, which is always truthy.
-// api.interceptors.request.use((config) => {
-//   const token = authService.getAuthToken();
-//   if (token) {
-//     config.headers.Authorization = `Bearer ${token}`;
-//   }
-//   return config;
-// });
+// Read straight from storage (synchronous) so this module doesn't depend on the auth store.
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+/** Message to show the user for a failed request (NestJS errors: `message` is a string or a list). */
+export const getErrorMessage = (error: unknown) => {
+  if (isAxiosError(error)) {
+    const message = error.response?.data?.message;
+    if (Array.isArray(message)) return String(message[0]);
+    if (typeof message === "string") return message;
+    if (!error.response) return "Não foi possível conectar. Tente novamente.";
+  }
+  return "Algo deu errado. Tente novamente.";
+};

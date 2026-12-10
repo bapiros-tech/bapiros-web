@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ArrowRight, Menu } from "lucide-react";
+import { ArrowRight, CircleUserRound, Menu } from "lucide-react";
 import { motion } from "motion/react";
 import { Link } from "react-router";
 import { NAV_LINKS } from "../../../core/constants/navigation.constants";
@@ -43,6 +43,15 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {/* /login redirects signed-in users to their area (PublicGuard). */}
+          <Link
+            to="/login"
+            className="flex items-center gap-2 px-2 font-bold hover:text-ink/70"
+          >
+            <CircleUserRound className="size-6" aria-hidden="true" />
+            <span className="hidden xl:inline">Entrar</span>
+            <span className="sr-only xl:hidden">Entrar</span>
+          </Link>
           <div className="hidden sm:block">
             <SectionLink section="contato" className="btn btn-md btn-primary">
               Fale conosco

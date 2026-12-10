@@ -72,3 +72,25 @@
 @utility btn-icon {
   @apply inline-grid size-12 shrink-0 place-items-center rounded-full border-2 border-ink text-ink transition-colors hover:bg-ink hover:text-white;
 }
+
+/* Forms: label + input + error, stacked with `field`. */
+@utility field {
+  @apply flex flex-col gap-2;
+}
+
+@utility field-label {
+  @apply text-sm font-bold;
+}
+
+@utility field-input {
+  @apply h-12 w-full rounded-2xl border-2 border-ink/15 bg-white px-4 text-base text-ink transition-colors placeholder:text-ink/40 hover:border-ink/30 focus:border-ink focus:outline-none focus-visible:outline-none aria-invalid:border-[#c2410c];
+}
+
+/* Fixed hex (outside the brand palette) so errors stay readable in mono mode too. */
+@utility field-error {
+  @apply text-sm font-semibold text-[#c2410c];
+}
+
+@utility btn-block {
+  @apply w-full disabled:cursor-not-allowed disabled:opacity-60;
+}

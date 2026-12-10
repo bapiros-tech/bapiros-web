@@ -11,6 +11,7 @@
     "deploy": "pnpm build && sudo rsync -av --delete dist/ /var/www/bapiros/"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.21.1",
     "color": "^5.0.3",
@@ -18,9 +19,11 @@
     "motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
     "react-router": "^8.5.3",
     "tailwindcss": "^4.3.5",
     "three": "^0.187.0",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
